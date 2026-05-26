@@ -27,8 +27,9 @@ from .cointegration import engle_granger_test
 from .costs import ZERO_COSTS, CostModel
 from .data import PriceLoader
 from .metrics import compute_stats, format_stats_table
+from .screening import format_summary_table, screen_universe
 from .signals import compute_rolling_zscore, compute_spread, generate_signals
-from .universe import MVP_PAIRS, all_tickers
+from .universe import ALL_PAIRS, MVP_PAIRS, all_tickers
 
 
 DEFAULT_CACHE = "data/sample"
@@ -75,6 +76,27 @@ def screen(start: str, end: str, cache_dir: str):
             f"{pair.name:<10}  {r.n_obs:>5}  {r.hedge_ratio:>8.4f}  "
             f"{r.adf_statistic:>10.3f}  {r.adf_pvalue:>8.4f}  {flag}"
         )
+
+
+@main.command(name="screen-extended")
+@click.option("--start", default="2021-01-01", show_default=True)
+@click.option("--end", default="2024-12-31", show_default=True)
+@click.option("--alpha", default=0.05, show_default=True,
+              help="Per-test α (also used as BH-FDR q)")
+@click.option("--cache-dir", default=DEFAULT_CACHE, show_default=True,
+              type=click.Path(file_okay=False))
+def screen_extended(start: str, end: str, alpha: float, cache_dir: str):
+    """Multiple-testing-corrected screen across the EXTENDED universe (15 pairs).
+
+    Runs Engle-Granger on every pair, reports Bonferroni (FWER) and
+    Benjamini-Hochberg (FDR) corrected verdicts alongside the naive
+    per-pair p-value. The point: out of 15 pair tests at α=0.05, expected
+    false positives under the null is 0.75 — without correction you're
+    cherry-picking.
+    """
+    loader = PriceLoader(cache_dir=Path(cache_dir), offline=True)
+    results = screen_universe(ALL_PAIRS, loader, start=start, end=end, alpha=alpha)
+    click.echo(format_summary_table(results, alpha=alpha))
 
 
 @main.command()

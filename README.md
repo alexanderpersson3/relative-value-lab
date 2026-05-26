@@ -89,21 +89,53 @@ flowchart LR
 
 ## Results
 
-**Cointegration screen** over 2021-01-01 → 2024-12-31 on the bundled cache:
+**Cointegration screen** over 2021-01-01 → 2024-12-31, **multiple-testing
+corrected** across a 15-pair extended universe (`rvlab screen-extended`):
 
-| Pair | n | β | ADF stat | p-value | Verdict |
-|---|---:|---:|---:|---:|---|
-| KO/PEP | 1005 | 0.802 | -1.425 | 0.5702 | ✗ rejected (post-COVID divergence) |
-| GS/MS | 1005 | 0.709 | -2.978 | 0.0370 | ✓ cointegrated |
-| **V/MA** | 1005 | **1.074** | **-4.170** | **0.0007** | **✓ deeply cointegrated** |
-| XOM/CVX | 1005 | 0.672 | -1.901 | 0.3318 | ✗ rejected (Russia exposure divergence) |
-| JNJ/PFE | 1005 | 0.105 | -4.045 | 0.0012 | ⚠ ADF passes, β=0.105 signals regime break |
+```
+Universe sweep: N=15 pairs, α=0.05.
+Expected false positives under the null at naive α: 0.75.
+Bonferroni threshold (FWER 0.05): 0.0033.
+BH threshold (FDR 0.05):         0.0106.
+```
 
-Two pairs survive the screen (V/MA and GS/MS). JNJ/PFE is the deliberately
-included "demonstrate the screen's limit" case — ADF flags it as cointegrated,
-but the hedge ratio of 0.10 (far from the ~1.0 one would expect of two
-large-cap pharma companies) tells the real story: the PFE COVID-era revenue
-distortion broke the long-run relationship.
+| Pair | n | β | ADF p | naive | Bonferroni | BH-FDR |
+|---|---:|---:|---:|:---:|:---:|:---:|
+| **V/MA** | 1005 | **1.074** | **0.0007** | ✓ | **✓** | **✓** |
+| JNJ/PFE | 1005 | 0.105 | 0.0012 | ✓ | ✓ | ✓ |
+| KMB/CL | 1005 | 0.460 | 0.0062 | ✓ | ✗ | ✓ |
+| F/GM | 1005 | 0.229 | 0.0106 | ✓ | ✗ | ✓ |
+| GS/MS | 1005 | 0.709 | 0.0370 | ✓ | ✗ | ✗ |
+| HD/LOW | 1005 | 0.948 | 0.0530 | ✗ | ✗ | ✗ |
+| UPS/FDX | 1005 | -0.227 | 0.0732 | ✗ | ✗ | ✗ |
+| BAC/C | 1005 | 0.730 | 0.0818 | ✗ | ✗ | ✗ |
+| LMT/RTX | 1005 | 0.774 | 0.1295 | ✗ | ✗ | ✗ |
+| DUK/SO | 1005 | 0.574 | 0.1441 | ✗ | ✗ | ✗ |
+| WMT/TGT | 1005 | -0.342 | 0.2760 | ✗ | ✗ | ✗ |
+| XOM/CVX | 1005 | 0.672 | 0.3318 | ✗ | ✗ | ✗ |
+| T/VZ | 1005 | 0.565 | 0.5312 | ✗ | ✗ | ✗ |
+| KO/PEP | 1005 | 0.802 | 0.5702 | ✗ | ✗ | ✗ |
+| MMM/GE | 1005 | -0.018 | 0.7519 | ✗ | ✗ | ✗ |
+
+**Survival: 5/15 naive · 2/15 Bonferroni (FWER) · 4/15 BH (FDR).**
+
+The honest read: **only V/MA survives strict family-wise error control**.
+JNJ/PFE survives the test but β=0.10 still signals a broken relationship
+(the documented PFE COVID-era distortion). GS/MS — which looked like a
+"clean pass" at the naive p<0.05 — **does NOT survive any multiple-testing
+correction**, and the V2 backtest claim that follows for GS/MS should be
+treated as an effect that may not generalise out-of-sample.
+
+KMB/CL (Kimberly-Clark / Colgate-Palmolive household products) and F/GM
+(US auto majors) are the new BH-FDR survivors worth investigating in
+the next iteration's backtest.
+
+**Why this matters:** running a 15-pair sweep at naive p<0.05 gives
+expected 0.75 false positives under the null. Most pairs-trading demos
+report a single "we found a cointegrated pair" without disclosing the
+universe they screened — that's cherry-picking and a real Lynx-style
+quant interviewer will (correctly) flag it. The MT-corrected output is
+the honest result.
 
 **Out-of-sample backtest** — formation β from 2021, trades 2022–2024, $100k
 notional per leg on $1M starting equity, full CostModel defaults
@@ -112,7 +144,12 @@ notional per leg on $1M starting equity, full CostModel defaults
 | Pair | Total ret (w/costs) | Sharpe (w/costs) | Sharpe (zero-cost) | Max DD | Calmar | Trades | Win rate | Cost drag |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | **V/MA** | 1.59% | **0.81** | 0.95 | -0.46% | 1.14 | 19 | 68.4% | 14.6% of gross |
-| GS/MS | 1.07% | 0.35 | 0.45 | -0.81% | 0.44 | 21 | 66.7% | 21.8% of gross |
+| GS/MS ⚠ | 1.07% | 0.35 | 0.45 | -0.81% | 0.44 | 21 | 66.7% | 21.8% of gross |
+
+**⚠ GS/MS caveat**: this pair did NOT survive Bonferroni or BH-FDR
+correction in the universe sweep above. Treat the Sharpe 0.35 as
+potentially in-sample. V/MA is the only pair with both backtest evidence
+AND a multiple-testing-corrected cointegration signal.
 
 A Sharpe of 0.81 with realistic costs on a single pair, no leverage, is
 solid foundation work. The path to an institutional Sharpe is well-known:
@@ -180,8 +217,12 @@ explicit roadmap item.
 # install
 pip install -r requirements.txt
 
-# screen the universe over a window
+# screen the MVP universe (5 pairs, naive p-values only)
 rvlab screen --start 2021-01-01 --end 2024-12-31
+
+# multiple-testing-corrected screen over the EXTENDED universe (15 pairs)
+# Reports Bonferroni (FWER) and Benjamini-Hochberg (FDR) verdicts.
+rvlab screen-extended --start 2021-01-01 --end 2024-12-31
 
 # backtest one pair end-to-end (with-costs + zero-cost, prints stats)
 rvlab backtest --pair V/MA -o /tmp/v_ma.csv --plot
@@ -204,7 +245,7 @@ $0.003/share commission, 30 bps annual borrow.
 
 ---
 
-*Built to the standards in [`PORTFOLIO_POLICY.md`](../PORTFOLIO_POLICY.md):
+*Engineering standards:
 permissive code (MIT), public data first (yfinance), every backtest
 benchmarked (zero-cost baseline alongside with-costs), no vectorised
 look-ahead, every limitation named.*

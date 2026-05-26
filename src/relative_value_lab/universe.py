@@ -79,3 +79,49 @@ def all_tickers() -> list[str]:
             if t not in seen:
                 seen.append(t)
     return seen
+
+
+# ---------------------------------------------------------------------------
+# Extended candidate universe — for multiple-testing-corrected screening
+# ---------------------------------------------------------------------------
+
+# 10 additional candidate pairs across sectors. Combined with MVP_PAIRS this
+# gives 15 candidate pairs over 30 unique tickers — enough universe size for
+# Bonferroni / Benjamini-Hochberg corrections to make a meaningful difference
+# (at 15 tests, naive p<0.05 has expected 0.75 false positives under the null).
+EXTENDED_PAIRS: list[Pair] = [
+    Pair(leg_a="F", leg_b="GM", sector="Consumer Discretionary / Autos",
+         thesis="US auto majors; common driver is consumer demand + commodity input costs."),
+    Pair(leg_a="HD", leg_b="LOW", sector="Consumer Discretionary / Home Improvement",
+         thesis="Duopolistic big-box home improvement; housing-cycle co-movers."),
+    Pair(leg_a="WMT", leg_b="TGT", sector="Consumer Staples / Mass Retail",
+         thesis="Mass-market retailers with overlapping customer base and store-footprint exposure."),
+    Pair(leg_a="LMT", leg_b="RTX", sector="Industrials / Defense Primes",
+         thesis="US prime defense contractors; common driver is DoD budget cycle."),
+    Pair(leg_a="BAC", leg_b="C", sector="Financials / Money-Center Banks",
+         thesis="Large diversified US money-center banks; rate-sensitivity and credit-cycle co-movers."),
+    Pair(leg_a="T", leg_b="VZ", sector="Communications / Telecom",
+         thesis="US telecom incumbents; similar capex profile, regulated price dynamics."),
+    Pair(leg_a="UPS", leg_b="FDX", sector="Industrials / Logistics",
+         thesis="Parcel-logistics duopoly; common driver is e-commerce volume + fuel costs."),
+    Pair(leg_a="KMB", leg_b="CL", sector="Consumer Staples / Household Products",
+         thesis="Personal-care and tissue/household majors; co-moving on commodity and FX."),
+    Pair(leg_a="DUK", leg_b="SO", sector="Utilities / Regulated Electrics",
+         thesis="Regulated US Southeast electric utilities; rate-base growth + rate-setting environment."),
+    Pair(leg_a="MMM", leg_b="GE", sector="Industrials / Multi-Industry",
+         thesis="Diversified industrials with similar end-market exposure (aerospace, infrastructure, healthcare)."),
+]
+
+
+ALL_PAIRS: list[Pair] = MVP_PAIRS + EXTENDED_PAIRS
+
+
+def all_extended_tickers() -> list[str]:
+    """Unique tickers across MVP_PAIRS + EXTENDED_PAIRS — for batch fetching
+    when doing a multiple-testing-corrected universe sweep."""
+    seen: list[str] = []
+    for p in ALL_PAIRS:
+        for t in (p.leg_a, p.leg_b):
+            if t not in seen:
+                seen.append(t)
+    return seen

@@ -1,0 +1,22 @@
+Universe sweep: N=15 pairs, α=0.05. Expected false positives under the null at naive α: 0.75.
+Bonferroni threshold (FWER 0.05): 0.0033.  BH threshold (FDR 0.05): 0.0106.
+
+Pair            n         β     ADF p  naive  bonf  BH
+------------------------------------------------------------
+V/MA         1005    1.0736    0.0007    ✓      ✓     ✓
+JNJ/PFE      1005    0.1047    0.0012    ✓      ✓     ✓
+KMB/CL       1005    0.4603    0.0062    ✓      ✗     ✓
+F/GM         1005    0.2287    0.0106    ✓      ✗     ✓
+GS/MS        1005    0.7087    0.0370    ✓      ✗     ✗
+HD/LOW       1005    0.9477    0.0530    ✗      ✗     ✗
+UPS/FDX      1005   -0.2267    0.0732    ✗      ✗     ✗
+BAC/C        1005    0.7300    0.0818    ✗      ✗     ✗
+LMT/RTX      1005    0.7742    0.1295    ✗      ✗     ✗
+DUK/SO       1005    0.5743    0.1441    ✗      ✗     ✗
+WMT/TGT      1005   -0.3424    0.2760    ✗      ✗     ✗
+XOM/CVX      1005    0.6715    0.3318    ✗      ✗     ✗
+T/VZ         1005    0.5652    0.5312    ✗      ✗     ✗
+KO/PEP       1005    0.8017    0.5702    ✗      ✗     ✗
+MMM/GE       1005   -0.0183    0.7519    ✗      ✗     ✗
+
+Survival: 5/15 naive · 2/15 Bonferroni-FWER · 4/15 BH-FDR
