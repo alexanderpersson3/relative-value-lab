@@ -1,7 +1,13 @@
-numpy
-pandas
-scipy
-statsmodels
-scikit-learn
-matplotlib
-yfinance
+# Runtime deps for relative-value-lab. Pins are exact per PORTFOLIO_POLICY.md §4.
+# Bump deliberately; CI should fail closed if a transitive resolves loose.
+numpy==2.1.3
+pandas==2.2.3
+scipy==1.14.1
+statsmodels==0.14.4
+scikit-learn==1.5.2
+matplotlib==3.9.3
+yfinance==1.4.0
+click==8.1.7
+
+# Dev / test
+pytest==8.3.4
